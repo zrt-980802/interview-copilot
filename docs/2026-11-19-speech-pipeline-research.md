@@ -25,7 +25,7 @@
 | 排队 | 当前音频引擎使用单 worker 的 `ThreadPoolExecutor` | 提交处没有队列容量或音频年龄上限；识别变慢时存在积压旧音频的风险 |
 | 新架构 | 已有 `TranscriptionService`、`Transcript`、provider 接口 | 正式 `server.py` 当前仍装配 `copilot.audio.AudioEngine`；只改 v2 类不会自动改善正式入口 |
 
-`C:\Users\29557\hermes-stt\stt_server.py` 的 `duration_ms` 当前取推理耗时，并不是音频时长，后续结构化协议应拆为 `processing_ms` 与 `audio_duration_ms`。音频引擎发出的片段时长按样本数计算，应保留该来源。
+当时使用的外部 Whisper 服务的 `duration_ms` 取推理耗时，并不是音频时长，后续结构化协议应拆为 `processing_ms` 与 `audio_duration_ms`。音频引擎发出的片段时长按样本数计算，应保留该来源。
 
 已有 `data/stt-quality-after-20261118.json` 只验证了合成中文语音、静音、白噪声与稳态噪声。这不能证明真实咳嗽、多人说话、英语术语及长停顿已解决；本轮没有重做真实录音验收。
 

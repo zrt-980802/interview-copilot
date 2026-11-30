@@ -2,7 +2,7 @@
 
 A Windows-first local interview copilot prototype. It captures system loopback and microphone audio, transcribes speech through an OpenAI-compatible STT endpoint, and streams structured answer cards to a local browser interface.
 
-> Status: early private prototype under active v2 restructuring. Do not treat the current legacy implementation as a stable release.
+> Status: source-code technical preview under active development. Windows is the only currently implemented audio platform; this is not a packaged or production-ready release. Local real-time STT is optional and requires separate manual preparation.
 
 ## Current architecture
 
@@ -58,6 +58,8 @@ if (!(Test-Path .\config.json)) { Copy-Item .\config.example.json .\config.json 
 
 The desktop workspace defaults to `http://127.0.0.1:8527`. A working page only proves that the local web service started. The example answer-provider URL is deliberately unusable, and the example STT URL requires a separate service on port 8760. Neither model weights nor an STT server are downloaded automatically.
 
+The repository includes a version-controlled [local STT setup CLI](tools/local_stt/README.md) for explicit isolated-runtime checks, verified model import or user-approved download, and owned loopback-service lifecycle management. It remains separate from page startup: status checks do not install or download, no model mirror is selected by default, and approved distribution sources, wheel hashes and a graphical first-run flow remain release work. The tool defaults to port `18770`, so its URL and selected service model must be copied into the private product configuration instead of relying on the template's older `8760/whisper-1` pair.
+
 The preparation panel separately reports capture devices, answer-provider configuration, real-time STT configuration, materials and local recording. “Configured” or “connection not checked” is not a successful model/transcription test. Configure your own answer service under `/settings`, then explicitly test it; provider requests may leave the computer and may incur charges. See the [Windows first-run guide](docs/first-run-windows.md) for interpreter discovery, readiness checks, STT setup boundaries, data flow and troubleshooting.
 
 Opening the page does not start audio capture; use the listen control. Session recording is enabled by default and can be turned off under `/settings`; an existing saved choice is preserved. `start-desktop.bat` checks service readiness and opens the workspace.
@@ -91,8 +93,8 @@ The continuous speech pipeline separates bounded ASR processing windows from com
 
 ## Platform scope
 
-The first supported platform is Windows. The v2 design separates audio-source interfaces so macOS and Linux adapters can be added later.
+The current runnable application is Windows-first and imports Windows audio dependencies at startup. macOS and Linux capture are not implemented or validated in this repository. The [cross-platform handoff](docs/cross-platform-handoff.md) identifies shared contracts, Windows-specific dependencies and validation needed for macOS synchronization.
 
 ## License
 
-Interview Copilot is licensed under the [Apache License, Version 2.0](LICENSE). Third-party components remain subject to their own licenses; see [Third-Party Notices](THIRD_PARTY_NOTICES.md).
+Interview Copilot is licensed under the [Apache License, Version 2.0](LICENSE). Third-party components remain subject to their own licenses; see the general [Third-Party Notices](THIRD_PARTY_NOTICES.md) and the local STT tool's [runtime and model notice inventory](tools/local_stt/THIRD-PARTY-NOTICES.md).
