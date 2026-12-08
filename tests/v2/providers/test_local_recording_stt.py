@@ -5,6 +5,7 @@ import runpy
 import sys
 from types import SimpleNamespace
 
+import pytest
 from interview_copilot.providers.local_recording_stt import local_model_path
 
 
@@ -27,6 +28,19 @@ def test_local_model_resolution_uses_existing_service_directory_and_ignores_part
     model_files(local)
     assert local_model_path('large-v3-turbo', runtime) == local
     assert local_model_path('unknown', runtime) is None
+
+
+def test_macos_local_model_directory_follows_virtualenv_not_interpreter_symlink(tmp_path, monkeypatch):
+    monkeypatch.setenv('HF_HUB_CACHE', str(tmp_path / 'cache'))
+    runtime = tmp_path / 'stt' / 'venv' / 'bin' / 'python'
+    runtime.parent.mkdir(parents=True)
+    try:
+        runtime.symlink_to(Path(sys.executable).resolve())
+    except OSError:
+        pytest.skip('symlinks unavailable')
+    local = tmp_path / 'stt' / 'models' / 'Systran' / 'faster-whisper-large-v3-turbo'
+    model_files(local)
+    assert local_model_path('large-v3-turbo', runtime) == local
 
 
 def test_local_worker_never_downloads_and_returns_chinese_timestamps(monkeypatch, capsys):

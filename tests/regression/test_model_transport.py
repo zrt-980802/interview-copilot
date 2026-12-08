@@ -342,6 +342,10 @@ def test_cancellation_closes_real_localhost_connection(send_headers):
             try:
                 if self.connection.recv(1) == b"":
                     peer_closed.set()
+            except ConnectionResetError:
+                # Closing a stream with unread response bytes may send RST
+                # instead of FIN; both mean cancellation closed the socket.
+                peer_closed.set()
             except OSError:
                 pass
 

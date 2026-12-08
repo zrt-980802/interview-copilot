@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "runtime": {
+    "name": "faster-whisper-local-adapter",
+    "faster_whisper": "1.2.1",
+    "ctranslate2": "4.9.1",
+    "adapter_license": "Apache-2.0",
+    "runtime_license": "MIT",
+    "python": ">=3.11,<3.12",
+    "device": "cpu",
+    "compute_type": "int8"
+  },
+  "distribution": {
+    "status": "source_approval_required",
+    "default_endpoint": null,
+    "download_policy": "explicit_endpoint_only",
+    "digest_scope": "The listed hashes verify exact files but do not independently authenticate a mirror or download origin."
+  },
+  "models": {
+    "base": {
+      "repo_id": "Systran/faster-whisper-base",
+      "revision": "ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66",
+      "service_model": "faster-whisper-base",
+      "converted_card_license": "MIT",
+      "upstream_repo_id": "openai/whisper-base",
+      "upstream_card_license": "Apache-2.0",
+      "expected_bytes": 147884932,
+      "files": {
+        "README.md": {"bytes": 1991, "sha256": "b922acef3616e27b1d416260b63ba7114c732f0315012006781af2da69cd1ebf"},
+        "config.json": {"bytes": 2309, "sha256": "56a6d8110d311f19c8f0471e562832c7527f146b567275bfca59fcf7c184da9a"},
+        "model.bin": {"bytes": 145217532, "sha256": "d01c3014881c9c6f3133c182f3d2887eb6ca1c789a7538c5c007196857a0a6a9"},
+        "tokenizer.json": {"bytes": 2203239, "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"},
+        "vocabulary.txt": {"bytes": 459861, "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"}
+      }
+    },
+    "small": {
+      "repo_id": "Systran/faster-whisper-small",
+      "revision": "536b0662742c02347bc0e980a01041f333bce120",
+      "service_model": "faster-whisper-small",
+      "converted_card_license": "MIT",
+      "upstream_repo_id": "openai/whisper-small",
+      "upstream_card_license": "Apache-2.0",
+      "expected_bytes": 486214370,
+      "files": {
+        "README.md": {"bytes": 1998, "sha256": "329373481008c7c38654aff8ecdcf0163c211557cc7ba8e2ef6f2f84b4f75ec8"},
+        "config.json": {"bytes": 2370, "sha256": "b55496ac7940a7ae47d2c01eab40edfd8701feec1229d9cce3b40014383fb828"},
+        "model.bin": {"bytes": 483546902, "sha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671"},
+        "tokenizer.json": {"bytes": 2203239, "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"},
+        "vocabulary.txt": {"bytes": 459861, "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"}
+      }
+    }
+  }
+}

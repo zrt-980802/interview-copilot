@@ -52,14 +52,17 @@ def test_provider_routes_require_local_same_origin_and_are_absent_from_phone(leg
         assert phone.get("/api/providers").status_code == 404
 
 
-def test_connection_test_does_not_save_or_send_personal_context(legacy_server):
+def test_connection_test_does_not_save_or_send_personal_context(legacy_server, monkeypatch):
     server,seen = legacy_server,[]
+    def refuse_storage(_value):
+        raise AssertionError("connection tests must not invoke credential encryption")
+    monkeypatch.setattr(server._RUNTIME.providers.protection, "protect", refuse_storage)
     def respond(request):
         seen.append(request)
         return httpx.Response(200,json={"choices":[{"message":{"content":"OK"}}]})
     server.app.state.provider_probe_transport = httpx.MockTransport(respond)
     with TestClient(server.app,base_url="http://127.0.0.1") as client:
-        assert client.post("/api/providers/test",json={"settings":SETTINGS}).json()["ok"]
+        assert client.post("/api/providers/test",json={"settings":{**SETTINGS, "remember":True}}).json()["ok"]
         assert client.get("/api/providers").json()["revision"] == 0
     assert json.loads(seen[0].content)["messages"] == [{"role":"user","content":"Reply with OK."}]
 

@@ -1,8 +1,14 @@
 from types import SimpleNamespace
+import importlib.util
+from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from tools import local_stt_server
+_spec = importlib.util.spec_from_file_location(
+    "macos_local_stt_server", Path(__file__).resolve().parents[3] / "tools" / "local_stt_server.py"
+)
+local_stt_server = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(local_stt_server)
 
 
 class Recognizer:

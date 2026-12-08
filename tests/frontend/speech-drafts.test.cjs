@@ -42,6 +42,8 @@ test('draft snapshot survives reload; editing holds automatic submit and submits
 
 test('discard keeps questions unchanged and mode switch failures stay visible',{skip},async t=>{
   const page=await browser.newPage();t.after(()=>page.close());
+  for(const source of ['loopback','mic'])await page.request.post(base+'/api/stop',{data:{source}});
+  assert.equal((await page.request.post(base+'/api/speech/mode',{data:{mode:'legacy'}})).status(),200);
   await page.request.post(base+'/api/clear');await page.goto(base);
   await page.locator('#connectionState').filter({hasText:'已连接'}).waitFor();
   await page.request.post(base+'/__regression__/speech-draft',{data:{text:'无关语句'}});
@@ -51,5 +53,6 @@ test('discard keeps questions unchanged and mode switch failures stay visible',{
   await page.route('**/api/speech/mode',route=>route.fulfill({status:503,json:{ok:false,error:'模型校验失败'}}));
   await page.getByRole('combobox',{name:'语音流程',exact:true}).selectOption('active');
   await page.locator('#captureNotice.error').filter({hasText:'模型校验失败'}).waitFor();
+  await page.waitForFunction(()=>document.querySelector('#speechMode').value==='legacy');
   assert.equal(await page.getByRole('combobox',{name:'语音流程',exact:true}).inputValue(),'legacy');
 });

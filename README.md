@@ -2,7 +2,7 @@
 
 A Windows and macOS local interview copilot prototype. It captures system and microphone audio, transcribes speech through an OpenAI-compatible STT endpoint, and streams structured answer cards to a local browser interface.
 
-> Status: early private prototype under active v2 restructuring. Do not treat the current legacy implementation as a stable release.
+> Status: source-code technical preview under active development for Windows and macOS; this is not a packaged or production-ready release. Local real-time STT is optional and requires separate manual preparation.
 
 ## Current architecture
 
@@ -30,16 +30,40 @@ Copy `config.example.json` to `config.json` and fill in your own local settings.
 
 ## Run locally
 
-Install the project dependencies into the existing environment, including the audio and PDF extras.
+Use a dedicated virtual environment. On Windows, the following flow has been verified with CPython 3.11.15; do not assume `py -3.11` can see vendor-managed or Astral/uv Python installations.
 
-Windows:
+```powershell
+py -0p
+Get-Command python -All
+python --version
+```
+
+Select an interpreter that actually reports Python 3.11 or newer. For example, use the exact tag shown by `py -0p`, or ask uv for its registered 3.11 interpreter:
+
+```powershell
+# Launcher example when py -0p shows a vendor tag:
+py -V:Astral/CPython3.11.15 -m venv venv
+
+# Alternative when uv manages Python:
+$python = uv python find 3.11
+& $python -m venv venv
+```
+
+Then install and create a private configuration only when one does not already exist:
 
 ```powershell
 .\venv\Scripts\python.exe -m pip install -e '.[audio,pdf]'
+if (!(Test-Path .\config.json)) { Copy-Item .\config.example.json .\config.json }
 .\venv\Scripts\python.exe server.py
 ```
 
-The desktop workspace defaults to `http://127.0.0.1:8527`. Opening the page does not start recording; use the listen control. `start-desktop.bat` checks service readiness and opens the workspace.
+The desktop workspace defaults to `http://127.0.0.1:8527`. A working page only proves that the local web service started. The example answer-provider URL is deliberately unusable, and the example STT URL requires a separate service on port 8760. Neither model weights nor an STT server are downloaded automatically.
+
+The repository includes a version-controlled [local STT setup CLI](tools/local_stt/README.md) for explicit isolated-runtime checks, verified model import or user-approved download, and owned loopback-service lifecycle management. It remains separate from page startup: status checks do not install or download, no model mirror is selected by default, and approved distribution sources, wheel hashes and a graphical first-run flow remain release work. The tool defaults to port `18770`, so its URL and selected service model must be copied into the private product configuration instead of relying on the template's older `8760/whisper-1` pair. The existing macOS `tools/local_stt_server.py` entry point remains available on port `8760`; see [macOS setup](docs/macos.md) for both paths.
+
+The preparation panel separately reports capture devices, answer-provider configuration, real-time STT configuration, materials and local recording. “Configured” or “connection not checked” is not a successful model/transcription test. Configure your own answer service under `/settings`, then explicitly test it; provider requests may leave the computer and may incur charges. See the [Windows first-run guide](docs/first-run-windows.md) for interpreter discovery, readiness checks, STT setup boundaries, data flow and troubleshooting.
+
+Opening the page does not start audio capture; use the listen control. Session recording is enabled by default and can be turned off under `/settings`; an existing saved choice is preserved. `start-desktop.bat` checks service readiness and opens the workspace.
 
 macOS requires Python 3.11 or newer. Install and route BlackHole first, then double-click `run_macos.command`; the launcher creates `.venv` when needed, installs platform dependencies, creates `config.json` from the public example when missing, starts the service, and opens the workspace. See [macOS setup](docs/macos.md).
 
@@ -76,6 +100,8 @@ On macOS, both speech modes use the selected CoreAudio inputs. The continuous pi
 
 Windows and macOS are supported by separate audio adapters while sharing the same service and browser UI. macOS microphone capture is native CoreAudio; system audio requires a virtual CoreAudio input such as BlackHole, Loopback, or Background Music. Linux audio capture is not currently supported.
 
+The [cross-platform handoff](docs/cross-platform-handoff.md) records the shared contracts, platform differences and remaining hardware acceptance work.
+
 ## License
 
-Interview Copilot is licensed under the [Apache License, Version 2.0](LICENSE). Third-party components remain subject to their own licenses; see [Third-Party Notices](THIRD_PARTY_NOTICES.md).
+Interview Copilot is licensed under the [Apache License, Version 2.0](LICENSE). Third-party components remain subject to their own licenses; see the general [Third-Party Notices](THIRD_PARTY_NOTICES.md) and the local STT tool's [runtime and model notice inventory](tools/local_stt/THIRD-PARTY-NOTICES.md).

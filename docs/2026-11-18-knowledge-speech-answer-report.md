@@ -52,7 +52,7 @@
 - 音频触发前保留默认 300 毫秒缓冲，减轻弱起音被截断；没有盲目调整现场 VAD 阈值。
 - 缩短热词提示至最多 224 字符、32 项，移除重复的领域引导。
 - 重复幻觉记录 `stt_rejected`，不生成问题；转写事件加入片段时长与电平，便于后续定位。
-- 外部本机 Whisper 文件 `C:\Users\29557\hermes-stt\stt_server.py` 改为 beam size 5、关闭 previous-text conditioning、temperature 0、4-gram 重复抑制，保留原有 Silero VAD；该修改不属于本仓库源码。
+- 外部本机 Whisper 服务改为 beam size 5、关闭 previous-text conditioning、temperature 0、4-gram 重复抑制，保留原有 Silero VAD；该修改不属于本仓库源码。
 - 外部文件修改前备份位于 `data/stt-server-before-20261118.py`。回退需还原该文件并重启 STT，资料和历史库不需回退。
 
 GitHub 源码另附 `scripts/stt-decoding.patch`，仅包含上述解码设置差异，不包含外部环境、模型或私有配置。在对应的 STT 目录先执行 `git apply --check <补丁绝对路径>`，检查通过再执行 `git apply <补丁绝对路径>` 并重启服务；已经应用的环境不重复应用。回退可先用 `git apply --reverse --check` 检查，再用 `git apply --reverse`。其他版本的 STT 需先核对上下文，不能强行套补丁。
